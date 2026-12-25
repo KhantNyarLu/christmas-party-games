@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>Christmas party games</title>
 <meta property="og:title" content="Christmas party games">
-<meta property="og:description" content="Pictionary, Mafia and Odd one out. One phone, pass it around.">
-<meta name="description" content="Three party games for one phone. In the Pictionary-style drawing game a hanging bauble picks a random category and a team gets 30 seconds to draw as many easy words as it can, with skips and team scores. In Mafia, players set the number of Mafia, pass the phone to see secret roles, vote out loud, then tap the person voted out to reveal their role. In Odd one out, similar to Undercover, everyone gets the same secret word except one player, who gives clues with a slightly different word. Cranberry red and pine green Christmas look with snow.">
+<meta property="og:description" content="Pictionary, Mafia, Odd one out and Murder mystery. One phone, pass it around.">
+<meta name="description" content="Four party games for one phone. In the Pictionary-style drawing game a hanging bauble picks a random category and a team gets 30 seconds to draw as many easy words as it can, with skips and team scores. In Mafia, players set the number of Mafia, pass the phone to see secret roles, vote out loud, then tap the person voted out to reveal their role. In Odd one out, similar to Undercover, everyone gets the same secret word except one player, who gives clues with a slightly different word. Murder mystery, in the style of Werewolf, adds secret night kills, a detective and a doctor. Cranberry red and pine green Christmas look with snow.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -29,11 +29,11 @@ button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
 <body>
 <style>
 #nav{position:sticky;top:0;z-index:5;background:var(--pine);display:flex;justify-content:center;gap:6px;padding:8px 12px}
-#nav button{flex:1;max-width:220px;border-radius:22px;background:none;padding:0 4px;font:400 17px/1 var(--show)}
+#nav button{flex:1;max-width:220px;border-radius:22px;background:none;padding:0 4px;font:400 16px/1.05 var(--show)}
 #nav button[aria-pressed=true]{background:#fff;color:var(--pine)}
 .full{z-index:10}
 </style>
-<nav id="nav" aria-label="Games"><button data-g="p">Pictionary</button><button data-g="m">Mafia</button><button data-g="o">Odd one out</button></nav>
+<nav id="nav" aria-label="Games"><button data-g="p">Pictionary</button><button data-g="m">Mafia</button><button data-g="o">Odd one out</button><button data-g="k">Murder mystery</button></nav>
 <main id="home">
 <style>
 .sky{position:relative;min-height:min(calc(100svh - 60px),860px);display:flex;flex-direction:column;align-items:center;overflow:hidden;background:linear-gradient(#bd1a35,var(--red) 55%,var(--deep));padding:0 16px}
@@ -131,6 +131,10 @@ button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
 </style>
 <section class="night">
 <svg id="artM" viewBox="0 0 760 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path d="M246 176A32 32 0 1 0 276 222 27 27 0 0 1 246 176Z" fill="#fff3c9"/><path d="M0 310Q200 240 400 290T760 272V430H0Z" fill="#17614c"/>
+<g fill="#06231a"><path d="M170 390l40-120 40 120zM520 390l40-116 40 116z"/></g><g id="gang"></g>
+<path d="M0 392Q180 362 380 388T760 376V430H0Z" fill="#fff"/></svg>
+<svg id="artK" viewBox="0 0 760 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <path d="M530 172A32 32 0 1 0 560 218 27 27 0 0 1 530 172Z" fill="#fff3c9"/>
 <path d="M0 330Q200 250 400 310T760 290V430H0Z" fill="#17614c"/>
 <path d="M290 220h180v170H290z" fill="#2b0a14"/><path d="M430 220h40v170h-40z" fill="#1c050c"/>
@@ -151,6 +155,7 @@ button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
 <section class="snow"><div class="in" style="padding-top:12px">
 <div><div class="kill"><button id="kM" aria-label="Fewer">−</button><div aria-live="polite"><b id="kN"></b><span id="kL"></span></div><button id="kP" aria-label="More">+</button></div><p class="note" id="kH"></p></div>
 <div><h2 id="pH"></h2><div class="who" id="who"></div><button class="sm" id="addP">Add a player</button></div>
+<div id="spec"><h2>Special roles</h2><div class="row"><button class="sm" id="rD">Detective</button><button class="sm" id="rH">Doctor</button></div><p class="note">The detective can check one player each night. The doctor can protect one player each night.</p></div>
 <button class="big" id="mgo">Give out the roles</button>
 <div><h2>How to play</h2><ul id="mH"></ul></div>
 </div></section></main>
@@ -235,7 +240,7 @@ const W={
 "Weather and nature":["#d3b8ff","Sun|Moon|Star|Rain|Cloud|Snow|Rainbow|Lightning|Tree|Flower|Leaf|Fire|Mountain|Waterfall|Sea|Wind|Island|Rock|Grass|Sunset|Volcano|Earthquake|Flood|Ice|Rose|Palm tree|Cactus|River|Seashell|Earth|Snowman|Beach"],
 "Jobs":["#ffd9a0","Doctor|Teacher|Police officer|Chef|Farmer|Singer|Soldier|Pilot|Dentist|Taxi driver|Firefighter|Nurse|Waiter|Painter|Hairdresser|Fisherman|Football player|Boxer|Magician|Thief|King|Photographer|Cleaner|Builder|Student|Scientist|Model|Dancer|DJ|Astronaut|Judge|Clown"]};
 const OWN="Our own words",KEY="xmas-pictionary";
-let S={teams:[{n:"Team Reindeer",s:0},{n:"Team Snowman",s:0}],turn:0,mode:"paper",len:30,snd:1,own:"",used:{},cat:"",names:Array(6).fill(""),kills:1,odds:1,pairs:[],m:null,game:"p"};
+let S={teams:[{n:"Team Reindeer",s:0},{n:"Team Snowman",s:0}],turn:0,mode:"paper",len:30,snd:1,own:"",used:{},cat:"",names:Array(6).fill(""),kills:1,odds:1,murders:1,det:true,doc:true,pairs:[],m:null,game:"p"};
 const boot=d=>{
   let o=d&&d.teams?d:null;
   if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
@@ -371,17 +376,17 @@ pk.onkeydown=e=>{if(e.key===" "||e.key==="Enter")wordUI(true)};pk.onkeyup=()=>wo
 /* murder mystery */
 const h=(t,p={},...k)=>{const e=document.createElement(t);Object.assign(e,p);e.append(...k);return e};
 const nm=i=>S.names[i].trim()||"Player "+(i+1);
-const K=()=>S.game==="o"?"odds":"kills";
+const K=()=>({o:"odds",k:"murders"})[S.game]||"kills";
 const maxK=()=>Math.floor((S.names.length-1)/2);
 function mhome(){
-  const n=S.names.length,m=maxK(),o=S.game==="o",k=K();S[k]=Math.max(1,Math.min(S[k],m));
-  $("artM").style.display=o?"none":"";$("artO").style.display=o?"":"none";
-  $("mT").textContent=o?"Odd one out":"Mafia";$("mS").textContent=o?"One word is not like the others.":"Someone at this party is lying.";
-  $("kN").textContent=S[k];$("kL").textContent=o?(S[k]===1?"odd one out":"odd ones out"):"Mafia";
+  const n=S.names.length,m=maxK(),o=S.game==="o",d=S.game==="k",k=K();S[k]=Math.max(1,Math.min(S[k],m));
+  $("artM").style.display=o||d?"none":"";$("artK").style.display=d?"":"none";$("spec").hidden=!d;$("rD").setAttribute("aria-pressed",S.det);$("rH").setAttribute("aria-pressed",S.doc);$("artO").style.display=o?"":"none";
+  $("mT").textContent=o?"Odd one out":d?"Murder mystery":"Mafia";$("mS").textContent=o?"One word is not like the others.":d?"Someone at this party is a murderer.":"Someone at this party is lying.";
+  $("kN").textContent=S[k];$("kL").textContent=o?(S[k]===1?"odd one out":"odd ones out"):d?(S[k]===1?"murderer":"murderers"):"Mafia";
   $("kM").disabled=S[k]<=1;$("kP").disabled=S[k]>=m;
-  $("kH").textContent=m<2?`With ${n} players there is 1. Add players to have more.`:`With ${n} players you can have up to ${m}. `+(o?"1 is best for your first game.":"More Mafia makes it harder for the innocents.");
+  $("kH").textContent=m<2?`With ${n} players there is 1. Add players to have more.`:`With ${n} players you can have up to ${m}. `+(o?"1 is best for your first game.":d?"More murderers makes it harder for the innocents.":"More Mafia makes it harder for the innocents.");
   $("mgo").textContent=o?"Give out the words":"Give out the roles";
-  $("mH").innerHTML=(o?["Pass the phone around. Everyone sees a secret word. Most people get the same word, but the odd one out gets a similar one.","Nobody is told who is odd. It could be you!","Take turns giving one small clue about your word. If the clue is too easy, the odd one out can copy you.","Vote out loud, tap the person who was voted out, and reveal them.","The group wins when the odd one is found. The odd one wins by staying until half of the players left are odd."]:["Pass the phone around. Each person looks at their secret role alone.","Put the phone down and talk. Who is the Mafia?","Vote out loud. Tap the person who was voted out, then reveal their role to everyone.","Keep voting. The innocents win when all the Mafia are out. The Mafia win when they are half of the players left."]).map(x=>`<li>${x}</li>`).join("");
+  $("mH").innerHTML=(o?["Pass the phone around. Everyone sees a secret word. Most people get the same word, but the odd one out gets a similar one.","Nobody is told who is odd. It could be you!","Take turns giving one small clue about your word. If the clue is too easy, the odd one out can copy you.","Vote out loud, tap the person who was voted out, and reveal them.","The group wins when the odd one is found. The odd one wins by staying until half of the players left are odd."]:d?["Pass the phone around. Each person looks at their secret role alone.","At night, pass the phone again. Everyone taps something, so nobody can tell who the murderer is.","In the morning, the phone says who was killed.","Talk and vote out loud. Tap the person who was voted out, then reveal their role. Then the next night starts.","Innocents win when every murderer is out. Murderers win when they are half of the players left."]:["Pass the phone around. Each person looks at their secret role alone.","Put the phone down and talk. Who is the Mafia?","Vote out loud. Tap the person who was voted out, then reveal their role to everyone.","Keep voting. The innocents win when all the Mafia are out. The Mafia win when they are half of the players left."]).map(x=>`<li>${x}</li>`).join("");
   $("pH").textContent=n+" players";
   $("who").replaceChildren(...S.names.map((v,i)=>{
     const f=h("input",{id:"pn"+i,value:v,placeholder:"Player "+(i+1),maxLength:18,ariaLabel:"Name of player "+(i+1),enterKeyHint:"next"});
@@ -393,15 +398,19 @@ function mhome(){
 }
 $("nav").onclick=e=>{const g=e.target.dataset.g;if(!g||picking)return;S.game=g;save();g==="p"?home():mhome();scrollTo(0,0)};
 $("kM").onclick=()=>{S[K()]--;save();mhome()};$("kP").onclick=()=>{S[K()]++;save();mhome()};
+$("rD").onclick=()=>{S.det=!S.det;save();mhome()};$("rH").onclick=()=>{S.doc=!S.doc;save();mhome()};
 $("addP").onclick=()=>{S.names.push("");save();mhome();$("pn"+(S.names.length-1)).focus()};
 
 const ROLE={M:["Mafia","Lie, blame others, and don’t get voted out."],I:["Innocent","Find the Mafia and vote them out."]};
+const KR={M:["Murderer","Choose someone to kill each night. Don’t get caught."],D:["Detective","Each night, check if one player is a murderer."],H:["Doctor","Each night, protect one player from the murderer."],I:["Innocent","Find the murderer and vote them out."]};
+const RL=r=>(S.m.g==="k"?KR:ROLE)[r];
+const isA=r=>({M:"a murderer",D:"the detective",H:"the doctor",I:"innocent"})[r];
 const PAIRS="Mango,Durian|Cat,Dog|Tea,Coffee|Rice,Noodles|Sun,Moon|Car,Bus|Apple,Orange|Pizza,Burger|Beach,Swimming pool|Rain,Snow|Phone,Laptop|Bed,Sofa|Spoon,Fork|Lion,Tiger|Chicken,Duck|Doctor,Nurse|Milk,Water|Shoes,Socks|Bicycle,Motorbike|Airplane,Helicopter|Cake,Ice cream|Hotel,Hospital|Christmas,New Year|Football,Basketball|Teacher,Student|Banana,Pineapple|Sushi,Spring roll|Bubble tea,Juice|Fan,Air conditioner|River,Sea|Candle,Lamp|Hat,Umbrella|Shower,Swimming|Singing,Dancing|Wedding,Birthday|Horse,Cow|Frog,Fish|Bird,Butterfly|Book,Newspaper|Guitar,Piano|Beer,Wine|Egg,Potato|Bread,Rice|Mouse,Rabbit|Snake,Crocodile|Market,Supermarket|Temple,Church|Train,Boat|Glasses,Mirror|Soap,Shampoo|Toothbrush,Comb|Clock,Calendar|King,Queen|Police officer,Soldier|Santa Claus,Grandfather|Snowman,Teddy bear|Gift,Money|Elephant,Giraffe|Cinema,Television|Kitchen,Restaurant|Hot pot,Barbecue|Watermelon,Coconut|Chili,Pepper|Facebook,TikTok|Taxi,Tuk-tuk|Monkey,Panda|Jacket,Blanket|Lipstick,Pen|Sleeping,Yoga|Baby,Puppy".split("|").map(x=>x.split(","));
 const newGame=()=>{
-  const n=S.names.length,a=[...Array(S[K()]).fill("M")];
+  const n=S.names.length,a=[...Array(S[K()]).fill("M"),...(S.game==="k"?[...(S.det?["D"]:[]),...(S.doc?["H"]:[])]:[])];
   while(a.length<n)a.push("I");
   for(let i=n-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}
-  S.m={p:a.map((r,i)=>({n:nm(i),r,dead:false})),ph:"deal",i:0,round:1,out:-1,g:S.game,first:rnd(n)};
+  S.m={p:a.map((r,i)=>({n:nm(i),r,dead:false})),ph:"deal",i:0,round:1,out:-1,g:S.game,first:rnd(n),kill:-1,safe:-1};
   if(S.game==="o"){
     if(S.pairs.length>=PAIRS.length)S.pairs=[];
     const f=PAIRS.map((_,i)=>i).filter(i=>!S.pairs.includes(i)),q=f[rnd(f.length)],c=rnd(2);S.pairs.push(q);
@@ -417,45 +426,58 @@ const big=(t,f,o={})=>h("button",{className:"big",textContent:t,onclick:f,...o})
 const twice=(t,q,f)=>{let a=0;const b=h("button",{className:"txt",textContent:t});b.onclick=()=>{if(a)return f();a=1;b.textContent=q;setTimeout(()=>{a=0;b.textContent=t},3000)};return b};
 const p=t=>h("p",{textContent:t});
 let talk=0;
+const nextNight=()=>{const m=S.m;m.round++;m.kill=m.safe=-1;go("night")};
 const page=(label,...k)=>{
   clearInterval(talk);talk=0;
   const t=h("h2",{textContent:k.shift(),tabIndex:-1});
   $("mys").replaceChildren(h("div",{className:"bar"},h("b",{textContent:label}),twice("Quit game","Tap again to quit",()=>{S.m=null;save();mhome()})),h("div",{className:"body"},t,...k));
   show("mys");$("mys").scrollTop=0;t.focus({preventScroll:true});
 };
-const picker=(ids,sel,cb)=>{const o=h("div",{className:"opts"});ids.forEach(i=>{const b=h("button",{textContent:S.m.p[i].n});b.setAttribute("aria-pressed",i===sel);b.onclick=()=>{for(const c of o.children)c.setAttribute("aria-pressed",c===b);cb(i)};o.append(b)});return o};
-const roles=()=>h("div",{className:"roles"},...S.m.p.map(x=>h("div",{className:x.r==="M"?"k":""},h("b",{textContent:x.n}),h("span",{textContent:(S.m.w?S.m.w[x.r]:ROLE[x.r][0])+(x.dead?", out":"")}))));
+const picker=(ids,sel,cb)=>{const o=h("div",{className:"opts"});ids.forEach(i=>{const b=h("button",{textContent:i<0?"Nobody":S.m.p[i].n});b.setAttribute("aria-pressed",i===sel);b.onclick=()=>{for(const c of o.children)c.setAttribute("aria-pressed",c===b);cb(i)};o.append(b)});return o};
+const roles=()=>h("div",{className:"roles"},...S.m.p.map(x=>h("div",{className:x.r==="M"?"k":""},h("b",{textContent:x.n}),h("span",{textContent:(S.m.w?S.m.w[x.r]:RL(x.r)[0])+(x.dead?", out":"")}))));
 
 function draw(){
-  const m=S.m,a=live(),o=!!m.w,many=m.p.filter(x=>x.r==="M").length>1;
+  const m=S.m,a=live(),o=!!m.w,d=m.g==="k",R=(d?"Day ":"Round ")+m.round,many=m.p.filter(x=>x.r==="M").length>1;
   if(m.ph==="deal"){
-    if(m.i>=m.p.length)return go("day");
+    if(m.i>=m.p.length)return go(d?"ready":"day");
     const x=m.p[m.i];
     return page(`Player ${m.i+1} of ${m.p.length}`,"Pass the phone to "+x.n,p("Everyone else, look away."),big("I’m "+x.n,()=>card(x)));
   }
+  if(m.ph==="ready")return page("Roles are set","Everyone knows their role",p("Keep it secret. Next, the phone goes around again for the first night."),big("Start the first night",()=>go("night")));
+  if(m.ph==="night"){
+    if(m.i>=a.length)return go("wake");
+    const x=m.p[a[m.i]];
+    return page("Night "+m.round,"Pass the phone to "+x.n,p("Everyone else, close your eyes."),big("I’m "+x.n,()=>act(a[m.i])));
+  }
+  if(m.ph==="wake")return page("Night "+m.round,"The night is over",p("Put the phone in the middle so everyone can see."),big("Wake up",()=>{
+    m.out=m.kill>=0&&m.kill!==m.safe?m.kill:-1;if(m.out>=0)m.p[m.out].dead=true;go("news")}));
+  if(m.ph==="news"){
+    const v=m.p[m.out],w=winner();beep(v?196:784,.6);
+    return page("Morning "+m.round,v?v.n+" was killed":"Nobody died",p(v?`${v.n} was ${isA(v.r)}.`:"The doctor saved someone last night."),big(w?"See who won":"Talk and vote",()=>go(w?"over":"day")));
+  }
   if(m.ph==="day"){
-    let s=null;const v=big("Tap a name",()=>{m.out=s;go("voted")},{disabled:true});
+    let s=null;const v=big("Tap a name",()=>{if(s<0)return nextNight();m.out=s;go("voted")},{disabled:true});
     const look=h("button",{className:"txt",hidden:true,onclick:()=>card(m.p[s],true)});
     let end=0;const t=h("button",{className:"txt",textContent:"Start a 2 minute timer"});
     t.onclick=()=>{if(talk)return;wake();end=Date.now()+120000;const f=()=>{const q=Math.max(0,Math.ceil((end-Date.now())/1000));t.textContent=q?`${Math.floor(q/60)}:${String(q%60).padStart(2,"0")} left to talk`:"Time to vote!";if(!q){clearInterval(talk);beep(660,.4)}};talk=setInterval(f,250);f()};
-    return page("Round "+m.round,o?"Who is the odd one out?":"Who is the Mafia?",p(o?`${m.p[a[(m.first+m.round)%a.length]].n} starts. Everyone gives one small clue, then vote out loud and tap who was voted out.`:`${a.length} players left. Talk and vote out loud, then tap who was voted out.`),t,picker(a,null,i=>{s=i;v.disabled=false;v.textContent=m.p[i].n+" is voted out";look.hidden=!o;look.textContent=`Show ${m.p[i].n} their word again`}),v,look,twice(o?"Show all words and end":"Show all roles and end","Tap again to show everyone",()=>go("over")));
+    return page(R,o?"Who is the odd one out?":d?"Who is the murderer?":"Who is the Mafia?",p(o?`${m.p[a[(m.first+m.round)%a.length]].n} starts. Everyone gives one small clue, then vote out loud and tap who was voted out.`:`${a.length} players left. Talk and vote out loud, then tap who was voted out.`),t,picker(d?[...a,-1]:a,null,i=>{s=i;v.disabled=false;v.textContent=i<0?"Vote nobody out":m.p[i].n+" is voted out";look.hidden=!o;if(o)look.textContent=`Show ${m.p[i].n} their word again`}),v,look,twice(o?"Show all words and end":"Show all roles and end","Tap again to show everyone",()=>go("over")));
   }
-  if(m.ph==="voted")return page("Round "+m.round,m.p[m.out].n+" is voted out",p((o?"Is this the odd one out?":"Is it the Mafia?")+" Show everyone the phone."),big(o?"Reveal":"Reveal role",()=>{wake();m.p[m.out].dead=true;go("shown")}),h("button",{className:"txt",textContent:"Go back, wrong person",onclick:()=>go("day")}));
+  if(m.ph==="voted")return page(R,m.p[m.out].n+" is voted out",p((o?"Is this the odd one out?":d?"Is this a murderer?":"Is it the Mafia?")+" Show everyone the phone."),big(o?"Reveal":"Reveal role",()=>{wake();m.p[m.out].dead=true;go("shown")}),h("button",{className:"txt",textContent:"Go back, wrong person",onclick:()=>go("day")}));
   if(m.ph==="shown"){
-    const d=m.p[m.out],w=winner(),bad=d.r==="M",k=a.filter(i=>m.p[i].r==="M").length;
+    const v=m.p[m.out],w=winner(),bad=v.r==="M",k=a.filter(i=>m.p[i].r==="M").length;
     beep(bad?784:196,.3);beep(bad?1047:147,.6,.2);
-    page("Round "+m.round,d.n+(o?" is":" was"),h("div",{className:"rev"+(bad?" bad":""),textContent:o?(bad?"Odd one out":"Not the odd one"):bad?"Mafia":"Innocent"}),p(o?(!k?"Everyone odd is out.":k===1?"The odd one is still in the game.":`${k} odd ones are still in the game.`):k?`${k} Mafia still in the game.`:"No Mafia left."),big(w?"See who won":"Next round",()=>{if(w)return go("over");m.round++;go("day")}));
+    page(R,v.n+(o?" is":" was"),h("div",{className:"rev"+(bad?" bad":""),textContent:o?(bad?"Odd one out":"Not the odd one"):d?KR[v.r][0]:bad?"Mafia":"Innocent"}),p(o?(!k?"Everyone odd is out.":k===1?"The odd one is still in the game.":`${k} odd ones are still in the game.`):d?(k?`${k} ${k===1?"murderer":"murderers"} still in the game.`:"No murderers left."):k?`${k} Mafia still in the game.`:"No Mafia left."),big(w?"See who won":d?"Start the next night":"Next round",()=>{if(w)return go("over");if(d)return nextNight();m.round++;go("day")}));
     return;
   }
   const w=winner();
-  page("Game over",o?(w==="M"?(many?"The odd ones win":"The odd one wins"):w==="I"?"The group wins":"All the words"):w==="M"?"The Mafia win":w==="I"?"The innocents win":"All the roles",...(o?[p(`The word was ${m.w.I}. The odd word was ${m.w.M}.`)]:[]),roles(),big("Play again",newGame),h("button",{className:"txt",textContent:o?"Change players":"Change players or Mafia",onclick(){S.m=null;save();mhome()}}));
+  page("Game over",o?(w==="M"?(many?"The odd ones win":"The odd one wins"):w==="I"?"The group wins":"All the words"):w==="M"?(d?(many?"The murderers win":"The murderer wins"):"The Mafia win"):w==="I"?"The innocents win":"All the roles",...(o?[p(`The word was ${m.w.I}. The odd word was ${m.w.M}.`)]:[]),roles(),big("Play again",newGame),h("button",{className:"txt",textContent:o?"Change players":d?"Change players or murderers":"Change players or Mafia",onclick(){S.m=null;save();mhome()}}));
 }
 function card(x,again){
   const w=S.m.w;
   const slip=h("div",{className:"slip"}),g=h("button",{className:"gift"});
   const nx=big(again?"Hide and go back":"Hide and pass on",()=>{if(!again)S.m.i++;save();draw()},{disabled:true});
   const shut=()=>{g.classList.remove("on");slip.replaceChildren(h("span",{textContent:w?"Hold the gift to see your word":"Hold the gift to see your role"}))};
-  const open=()=>{const r=ROLE[x.r],mates=S.m.p.filter(y=>y!==x&&y.r==="M").map(y=>y.n);
+  const open=()=>{const r=RL(x.r),mates=S.m.p.filter(y=>y!==x&&y.r==="M").map(y=>y.n);
     if(w)slip.replaceChildren(h("span",{textContent:"Your word is"}),h("b",{textContent:w[x.r]}),h("span",{textContent:"Remember it. Don’t say it!"}));
     else slip.replaceChildren(h("b",{textContent:r[0]}),h("span",{textContent:r[1]}),...(x.r==="M"&&mates.length?[h("span",{textContent:"With you: "+mates.join(", ")})]:[]));
     g.classList.add("on");nx.disabled=false};
@@ -465,7 +487,22 @@ function card(x,again){
   g.onkeydown=e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat)open()};g.onkeyup=shut;
   page(again?"Round "+S.m.round:`Player ${S.m.i+1} of ${S.m.p.length}`,x.n,g,nx);
 }
+function act(me){
+  const m=S.m,x=m.p[me],a=live();let s=null;
+  const done=t=>page("Night "+m.round,x.n,p(t),big("Hide and pass on",()=>{m.i++;save();draw()}));
+  const ok=big("Choose",()=>{const n=m.p[s].n;
+    if(x.r==="M"){m.kill=s;done(`You chose ${n}.`)}
+    else if(x.r==="H"){m.safe=s;done(`You are protecting ${s===me?"yourself":n}.`)}
+    else if(x.r==="D")done(`${n} is ${m.p[s].r==="M"?"a murderer":"not a murderer"}.`);
+    else done(`You suspect ${n}. Nobody else sees this.`)},{disabled:true});
+  const ask={M:m.kill>=0?`You are a murderer. Your partner chose ${m.p[m.kill].n}. Agree or change it.`:"You are a murderer. Who will you kill?",D:"You are the detective. Who will you check?",H:"You are the doctor. Who will you protect?",I:"You are innocent. Who do you suspect?"}[x.r];
+  const ids=a.filter(i=>x.r==="M"?m.p[i].r!=="M":x.r==="H"||i!==me);
+  if(x.r==="M"&&m.kill>=0){s=m.kill;ok.disabled=false}
+  page("Night "+m.round,x.n,p(ask),picker(ids,s,i=>{s=i;ok.disabled=false}),ok);
+}
+
 /* scenery */
+$("gang").innerHTML=[[316,.86,"#0f3a2e"],[444,.86,"#0f3a2e"],[380,1,"#14030a"]].map(([x,z,c])=>`<g transform="translate(${x} 400) scale(${z})"><path d="M-46 0Q-52-92-20-104L0-96 20-104Q52-92 46 0z" fill="${c}"/><path d="M-13-104L0-60 13-104z" fill="#fff"/><path d="M-4-98h8l5 34-9 12-9-12z" fill="#c21d38"/><path d="M-20-150h40v30q-4 22-20 24-16-2-20-24z" fill="#e8b48f"/><path d="M4-150h16v30q-4 20-16 23z" fill="#c98f6b"/><path d="M-18-141h36v9q-9 8-16 0h-4q-7 8-16 0z" fill="#111"/><path d="M-38-150q38 14 76 0v-6h-76z" fill="${c}"/><path d="M-24-154Q-26-190-8-188 0-182 8-188 26-190 24-154z" fill="${c}"/><path d="M-24-164h48v10h-48z" fill="#c21d38"/></g>`).join("");
 $("birds").innerHTML=[242,310,378,514].map(x=>`<g transform="translate(${x} 0)"><ellipse cx="2" cy="394" rx="32" ry="6" fill="#c9dcd4"/><path d="M-28 390Q-34 290 0 286 34 290 28 390z" fill="#14241f"/><path d="M-18 388Q-24 318 0 316 24 318 18 388z" fill="#fff"/><path d="M12 290Q34 306 28 390H18Q26 330 12 290z" fill="#000" opacity=".35"/><circle cx="-8" cy="308" r="4" fill="#fff"/><circle cx="8" cy="308" r="4" fill="#fff"/><circle cx="-7" cy="309" r="2" fill="#000"/><circle cx="9" cy="309" r="2" fill="#000"/><path d="M-7 316h14l-7 9z" fill="#ff9a2e"/><path d="M-20 388h16v7h-16zM4 388h16v7H4z" fill="#ff9a2e"/><path d="M-20 296Q-12 266 12 262 20 278 20 296z" fill="#c21d38"/><path d="M-23 291h46v9h-46z" fill="#fff"/><circle cx="14" cy="262" r="6" fill="#fff"/></g>`).join("");
 $("flakes").innerHTML=Array.from({length:22},(_,i)=>{const z=3+i%4*2,d=9+i*7%9;return `<i class="fl" style="left:${i*37%100}%;width:${z}px;height:${z}px;animation-duration:${d}s;animation-delay:-${i*3.1%d}s"></i>`}).join("");
 const gy=x=>x<450?14+(4*x/450)*(1-x/450)*26+x/450*8:22-(4*(x-450)/450)*(1-(x-450)/450)*26-(x-450)/450*8;
